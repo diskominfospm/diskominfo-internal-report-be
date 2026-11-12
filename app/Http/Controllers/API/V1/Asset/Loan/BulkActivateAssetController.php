@@ -6,6 +6,7 @@ use Domain\Asset\Services\BulkActivateAssetService;
 use Domain\Shared\Actions\CheckRolesAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
@@ -20,8 +21,8 @@ class BulkActivateAssetController extends BaseController
 
             $data = $request->validate([
                 // ── Shared fields (applied to all assets) ──────────────────
-                'location_id'             => ['required', 'uuid', 'exists:locations,id'],
-                'borrower_id'             => ['nullable', 'integer'],
+                'location_id'             => ['required', 'uuid', Rule::exists('locations', 'id')->whereNull('deleted_at')],
+                'borrower_id'             => ['nullable', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
 
                 // ── Global defaults (optional, overridable per asset) ───────
                 'global_pic'              => ['nullable', 'string', 'max:255'],
@@ -29,7 +30,7 @@ class BulkActivateAssetController extends BaseController
 
                 // ── Per-asset list ─────────────────────────────────────────
                 'assets'                  => ['required', 'array', 'min:1'],
-                'assets.*.asset_id'       => ['required', 'string', 'exists:assets,id'],
+                'assets.*.asset_id'       => ['required', 'string', Rule::exists('assets', 'id')->whereNull('deleted_at')],
                 'assets.*.pic'            => ['nullable', 'string', 'max:255'],
                 'assets.*.note'           => ['nullable', 'string'],
             ]);

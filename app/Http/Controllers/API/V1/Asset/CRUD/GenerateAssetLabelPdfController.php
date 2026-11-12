@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\V1\Asset\CRUD;
 
 use Domain\Asset\Actions\CRUD\GenerateAssetLabelPdfAction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
 
@@ -14,7 +15,7 @@ class GenerateAssetLabelPdfController extends BaseController
         try {
             $data = $request->validate([
                 'assets' => ['required', 'array', 'min:1'],
-                'assets.*' => ['required', 'string', 'exists:assets,id'],
+                'assets.*' => ['required', 'string', Rule::exists('assets', 'id')->whereNull('deleted_at')],
             ]);
 
             $result = GenerateAssetLabelPdfAction::resolve()->execute($data);

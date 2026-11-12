@@ -4,6 +4,7 @@ namespace Infra\Letter\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Infra\Shared\Models\BaseModel;
 use Infra\Shared\Models\Unit;
@@ -12,6 +13,8 @@ use Infra\Letter\Models\Classification;
 
 class Letter extends BaseModel
 {
+    use SoftDeletes;
+
     protected $table = 'letters';
 
     protected $fillable = [

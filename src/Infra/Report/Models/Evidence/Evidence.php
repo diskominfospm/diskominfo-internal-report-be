@@ -1,6 +1,7 @@
 <?php
 namespace Infra\Report\Models\Evidence;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Infra\Report\Models\Report;
 use Infra\Shared\Concerns\HasUuidV7;
@@ -9,7 +10,7 @@ use Infra\User\Models\User;
 
 class Evidence extends BaseModel
 {
-    use HasUuidV7;
+    use HasUuidV7, SoftDeletes;
 
     protected $table = 'report_evidences';
 

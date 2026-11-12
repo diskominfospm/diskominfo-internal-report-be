@@ -60,7 +60,7 @@ class AssetImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                 $counter = 1;
                 $kode = $codePrefix . str_pad($counter, 4, '0', STR_PAD_LEFT);
 
-                while (Asset::withTrashed()->where('code', $kode)->exists() || in_array($kode, $seenCodes)) {
+                while (Asset::where('code', $kode)->exists() || in_array($kode, $seenCodes)) {
                     $counter++;
                     $kode = $codePrefix . str_pad($counter, 4, '0', STR_PAD_LEFT);
                 }
@@ -73,7 +73,7 @@ class AssetImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                     ];
                     continue; 
                 }
-                if (Asset::withTrashed()->where('code', $kode)->exists()) {
+                if (Asset::where('code', $kode)->exists()) {
                    $this->failures[] = [
                         'row' => $rowNumber,
                         'errors' => ['Kode Aset "' . $kode . '" sudah dipakai database.']
@@ -91,7 +91,7 @@ class AssetImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                     ];
                     continue;
                 }
-                if (Asset::withTrashed()->where('serial_number', $nomorSeri)->exists()) {
+                if (Asset::where('serial_number', $nomorSeri)->exists()) {
                     $this->failures[] = [
                         'row' => $rowNumber,
                         'errors' => ['Nomor seri "' . $nomorSeri . '" sudah terdaftar di database.']

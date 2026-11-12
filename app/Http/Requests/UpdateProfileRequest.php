@@ -31,7 +31,7 @@ class UpdateProfileRequest extends FormRequest
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($userId)
+                Rule::unique('users', 'email')->ignore($userId)->whereNull('deleted_at')
             ],
             'password' => ['sometimes', 'string', 'min:8', 'confirmed'],
             'password_confirmation' => ['required_with:password', 'string', 'min:8'],

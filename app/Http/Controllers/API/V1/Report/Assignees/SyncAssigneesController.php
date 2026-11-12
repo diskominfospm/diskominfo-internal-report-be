@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\V1\Report\Assignees;
 
 use Domain\Report\Actions\Assignees\SyncAssigneesAction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Report\Models\Report;
 use Infra\Shared\Controllers\BaseController;
@@ -17,7 +18,7 @@ class SyncAssigneesController extends BaseController
             $this->authorize('assignMemberToReport', $report);
             $data = $req->validate([
                 'user_ids' => 'required|array|min:1',
-                'user_ids.*' => 'integer|exists:users,id',
+                'user_ids.*' => ['integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
             ]);
             $res = SyncAssigneesAction::resolve()->execute($report, $data['user_ids']);
             return $this->resolveForSuccessResponseWith('Assignees synced', $res->assignees);

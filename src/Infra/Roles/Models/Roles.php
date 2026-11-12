@@ -2,6 +2,7 @@
 
 namespace Infra\Roles\Models;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Infra\Roles\Models\Permissions\Permissions;
 use Infra\Shared\Models\BaseModel;
 use Infra\User\Models\User;
@@ -9,6 +10,7 @@ use Infra\Village\Models\Village;
 
 class Roles extends BaseModel
 {
+    use SoftDeletes;
     public function user()
     {
         return $this->belongsToMany(related: User::class, table: 'user_roles');

@@ -8,6 +8,7 @@ use Infra\Letter\Models\Letter;
 use Domain\Shared\Actions\CheckRolesAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
@@ -63,8 +64,8 @@ class LetterController extends BaseController
                 'date_of_letter' => 'required|date',
                 'year' => 'required|integer',
                 'subject' => 'required|string',
-                'classification_id' => 'required|exists:classifications,id',
-                'unit_id' => 'nullable|exists:units,id',
+                'classification_id' => ['required', Rule::exists('classifications', 'id')->whereNull('deleted_at')],
+                'unit_id' => ['nullable', Rule::exists('units', 'id')->whereNull('deleted_at')],
                 'description' => 'nullable|string',
                 'file' => 'required|file|mimes:pdf,jpg,jpeg,png|max:20480', // 20MB
                 'metadata_ai' => 'nullable|array',
@@ -228,8 +229,8 @@ class LetterController extends BaseController
                 'date_of_letter' => 'date',
                 'year' => 'integer',
                 'subject' => 'string',
-                'classification_id' => 'exists:classifications,id',
-                'unit_id' => 'nullable|exists:units,id',
+                'classification_id' => [Rule::exists('classifications', 'id')->whereNull('deleted_at')],
+                'unit_id' => ['nullable', Rule::exists('units', 'id')->whereNull('deleted_at')],
                 'description' => 'nullable|string',
                 'metadata_ai' => 'nullable|array',
                 'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:20480', // 20MB

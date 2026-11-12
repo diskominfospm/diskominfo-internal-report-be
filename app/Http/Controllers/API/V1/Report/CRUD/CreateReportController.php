@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\V1\Report\CRUD;
 
 use Domain\Report\Actions\CreateDraftReportAction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
@@ -27,9 +28,9 @@ class CreateReportController extends BaseController
                 'unit_id' => 'nullable|uuid',
                 'category_id' => 'nullable|uuid',
                 'user_ids' => 'nullable|array',
-                'user_ids.*' => 'integer|exists:users,id',
+                'user_ids.*' => ['integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
                 'asset_ids' => 'nullable|array',
-                'asset_ids.*.asset_id' => 'required|uuid|exists:assets,id',
+                'asset_ids.*.asset_id' => ['required', 'uuid', Rule::exists('assets', 'id')->whereNull('deleted_at')],
                 'asset_ids.*.note' => 'nullable|string',
             ]);
             $report = CreateDraftReportAction::resolve()->execute($data);

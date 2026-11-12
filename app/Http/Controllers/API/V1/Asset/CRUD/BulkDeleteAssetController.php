@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\V1\Asset\CRUD;
 use Domain\Asset\Actions\CRUD\BulkDeleteAssetAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
 use InvalidArgumentException;
@@ -16,7 +17,7 @@ class BulkDeleteAssetController extends BaseController
         try {
             $data = $request->validate([
                 'ids'   => ['required', 'array', 'min:1'],
-                'ids.*' => ['required', 'string', 'exists:assets,id'],
+                'ids.*' => ['required', 'string', Rule::exists('assets', 'id')->whereNull('deleted_at')],
             ]);
 
             $result = BulkDeleteAssetAction::resolve()->execute($data['ids']);

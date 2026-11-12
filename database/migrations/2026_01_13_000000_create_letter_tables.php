@@ -18,6 +18,7 @@ return new class extends Migration
                 $table->string('name'); // e.g., Penting, Rahasia, Biasa, Segera
                 $table->string('description')->nullable();
                 $table->timestamps();
+                $table->softDeletes();
             });
         }
 
@@ -47,6 +48,7 @@ return new class extends Migration
             $table->foreignId('created_by')->constrained('users');
             
             $table->timestamps();
+            $table->softDeletes();
             
             // Indexes
             $table->fullText('subject'); // Subject fulltext index

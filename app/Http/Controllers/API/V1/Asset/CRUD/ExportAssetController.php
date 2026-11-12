@@ -6,6 +6,7 @@ use App\Exports\AssetExport;
 use Domain\Shared\Actions\CheckRolesAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Asset\Models\Asset;
 use Infra\Shared\Controllers\BaseController;
@@ -23,8 +24,8 @@ class ExportAssetController extends BaseController
             $request->validate([
                 'format'          => ['nullable', 'string', 'in:xlsx,csv'],
                 'status'          => ['nullable', 'string', 'in:available,borrowed,maintenance,retired,attached,completed'],
-                'category_id'     => ['nullable', 'string', 'exists:asset_categories,id'],
-                'unit_id'         => ['nullable', 'string', 'exists:units,id'],
+                'category_id'     => ['nullable', 'string', Rule::exists('asset_categories', 'id')->whereNull('deleted_at')],
+                'unit_id'         => ['nullable', 'string', Rule::exists('units', 'id')->whereNull('deleted_at')],
                 'search'          => ['nullable', 'string', 'max:255'],
                 'from'            => ['nullable', 'date'],
                 'to'              => ['nullable', 'date', 'after_or_equal:from'],

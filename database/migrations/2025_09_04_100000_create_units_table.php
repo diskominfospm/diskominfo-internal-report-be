@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('code')->unique();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // Add unit_id and employee fields to users

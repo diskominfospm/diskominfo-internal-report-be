@@ -3,12 +3,13 @@
 namespace Infra\Report\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Infra\Shared\Concerns\HasUuidV7;
 use Infra\Shared\Models\BaseModel;
 
 class Evidence extends BaseModel
 {
-    use HasUuidV7;
+    use HasUuidV7, SoftDeletes;
 
     protected $fillable = [
         'report_id',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\V1;
 use Domain\Shared\Actions\CheckRolesAction;
 use Infra\Letter\Models\Classification;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
@@ -31,7 +32,7 @@ class ClassificationController extends BaseController
             CheckRolesAction::resolve()->execute('add-classification');
             
             $data = $request->validate([
-                'name' => 'required|string|max:255|unique:classifications,name',
+                'name' => ['required', 'string', 'max:255', Rule::unique('classifications', 'name')->whereNull('deleted_at')],
                 'description' => 'nullable|string',
             ]);
 
@@ -67,7 +68,7 @@ class ClassificationController extends BaseController
             $classification = Classification::findOrFail($id);
             
             $data = $request->validate([
-                'name' => 'sometimes|required|string|max:255|unique:classifications,name,' . $id,
+                'name' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('classifications', 'name')->ignore($id)->whereNull('deleted_at')],
                 'description' => 'nullable|string',
             ]);
 

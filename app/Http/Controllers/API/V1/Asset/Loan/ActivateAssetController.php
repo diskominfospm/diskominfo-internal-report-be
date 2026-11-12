@@ -6,6 +6,7 @@ use Domain\Asset\Services\BorrowAssetService;
 use Domain\Shared\Actions\CheckRolesAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Asset\Models\Location;
 use Infra\Shared\Controllers\BaseController;
@@ -20,8 +21,8 @@ class ActivateAssetController extends BaseController
             CheckRolesAction::resolve()->execute('activate-asset');
 
              $data = $request->validate([
-                'location_id' => ['required', 'uuid', 'exists:locations,id'],
-                'borrower_id' => ['required', 'integer'],
+                'location_id' => ['required', 'uuid', Rule::exists('locations', 'id')->whereNull('deleted_at')],
+                'borrower_id' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
                 'pic' => ['nullable', 'string'],
                 'note' => ['nullable', 'string'],
             ]);

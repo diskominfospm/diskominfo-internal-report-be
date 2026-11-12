@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Infra\Asset\Models\AssetCategory;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class UpdateAssetCategoryController extends BaseController
@@ -23,6 +24,14 @@ class UpdateAssetCategoryController extends BaseController
                 'description' => ['nullable', 'string'],
             ]);
             $category = AssetCategory::findOrFail($asset_category);
+
+            $slug = Str::slug($data['name']);
+            if (AssetCategory::where('slug', $slug)->where('id', '!=', $category->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'name' => ['The category name has already been taken.'],
+                ]);
+            }
+            $data['slug'] = $slug;
 
             $category->update($data);
 

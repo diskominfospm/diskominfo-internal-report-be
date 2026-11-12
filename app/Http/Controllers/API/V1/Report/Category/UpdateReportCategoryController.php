@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Infra\Report\Models\ReportCategory;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class UpdateReportCategoryController extends BaseController
@@ -23,6 +24,14 @@ class UpdateReportCategoryController extends BaseController
                 'description' => ['nullable', 'string'],
             ]);
             $category = ReportCategory::findOrFail($report_category);
+
+            $slug = Str::slug($data['name']);
+            if (ReportCategory::where('slug', $slug)->where('id', '!=', $category->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'name' => ['The category name has already been taken.'],
+                ]);
+            }
+            $data['slug'] = $slug;
 
             $category->update($data);
 

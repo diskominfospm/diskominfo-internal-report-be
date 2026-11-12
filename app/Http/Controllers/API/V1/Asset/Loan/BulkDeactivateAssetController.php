@@ -6,6 +6,7 @@ use Domain\Asset\Services\BulkDeactivateAssetService;
 use Domain\Shared\Actions\CheckRolesAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
@@ -20,14 +21,14 @@ class BulkDeactivateAssetController extends BaseController
 
             $data = $request->validate([
                 // ── Shared fields ────────────────────────────────────────────
-                'actor_id'            => ['nullable', 'integer'],
+                'actor_id'            => ['nullable', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
 
                 // ── Global defaults (optional, overridable per asset) ────────
                 'global_note'         => ['nullable', 'string'],
 
                 // ── Per-asset list ───────────────────────────────────────────
                 'assets'              => ['required', 'array', 'min:1'],
-                'assets.*.asset_id'   => ['required', 'string', 'exists:assets,id'],
+                'assets.*.asset_id'   => ['required', 'string', Rule::exists('assets', 'id')->whereNull('deleted_at')],
                 'assets.*.note'       => ['nullable', 'string'],
             ]);
 

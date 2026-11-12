@@ -20,6 +20,10 @@ class FinalizeEvidenceAction extends Action
             throw new \RuntimeException('Evidence can only be uploaded for draft or revision reports');
         }
 
+        if (Evidence::where('object_key', $objectKey)->exists()) {
+            throw new \RuntimeException('Evidence with this object key already exists');
+        }
+
         $name = $originalName ?: basename($objectKey) ?: 'evidence';
         $mimeType = $mime ?: 'application/octet-stream';
         $fileSize = $size ?? 0;

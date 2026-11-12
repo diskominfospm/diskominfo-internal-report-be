@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\V1\Asset\CRUD;
 
 use Domain\Asset\Actions\CRUD\GenerateAssetHandoverPdfAction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
 
@@ -33,7 +34,7 @@ class GenerateAssetHandoverPdfController extends BaseController
                 'knowing.agency' => ['nullable', 'string'],
                 'knowing.rank' => ['required', 'string'],
                 'assets' => ['required', 'array', 'min:1'],
-                'assets.*.asset_id' => ['required', 'string', 'exists:assets,id'],
+                'assets.*.asset_id' => ['required', 'string', Rule::exists('assets', 'id')->whereNull('deleted_at')],
                 'assets.*.description' => ['nullable', 'string'],
             ]);
 

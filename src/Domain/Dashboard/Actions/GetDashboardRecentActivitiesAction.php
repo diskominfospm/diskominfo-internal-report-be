@@ -41,6 +41,7 @@ class GetDashboardRecentActivitiesAction extends Action
 
         // ── 5 Peminjaman aset aktif terakhir ──────────────────────────────
         $recentLoans = AssetLoan::query()
+            ->whereHas('asset')
             ->with([
                 'asset:id,name,code',
                 'borrower:id,name',

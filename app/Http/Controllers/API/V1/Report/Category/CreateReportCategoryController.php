@@ -24,6 +24,12 @@ class CreateReportCategoryController extends BaseController
 
             $data['slug'] = Str::slug($data['name']);
 
+            if (ReportCategory::where('slug', $data['slug'])->exists()) {
+                throw ValidationException::withMessages([
+                    'name' => ['The category name has already been taken.'],
+                ]);
+            }
+
             $category = ReportCategory::create($data);
 
             return $this->resolveForSuccessResponseWith('Category created', $category, HttpStatus::Created);

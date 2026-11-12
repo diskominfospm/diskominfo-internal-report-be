@@ -7,6 +7,7 @@ use Domain\Asset\Services\AttachAssetToReportService;
 use Domain\Shared\Actions\CheckRolesAction;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Infra\Shared\Controllers\BaseController;
 use Infra\Shared\Enums\HttpStatus;
@@ -46,9 +47,9 @@ class AttachAssetToReportController extends BaseController
             CheckRolesAction::resolve()->execute('attach-asset-report');
 
             $data = $request->validate([
-                'report_id' => ['required', 'uuid', 'exists:reports,id'],
+                'report_id' => ['required', 'uuid', Rule::exists('reports', 'id')->whereNull('deleted_at')],
                 'assets' => ['required', 'array', 'min:1'],
-                'assets.*.asset_id' => ['required', 'uuid', 'exists:assets,id'],
+                'assets.*.asset_id' => ['required', 'uuid', Rule::exists('assets', 'id')->whereNull('deleted_at')],
                 'assets.*.note' => ['nullable', 'string'],
             ]);
 
